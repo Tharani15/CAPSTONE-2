@@ -2,6 +2,7 @@ package com.taskflow.backend.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -28,6 +29,15 @@ public class Task {
     @Column(nullable = false)
     private String status = "Pending";
 
+    @Column(nullable = false)
+    private String priority = "Medium";
+
+    @Column(nullable = false)
+    private String category = "General";
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @JsonIgnore
@@ -43,9 +53,16 @@ public class Task {
     }
 
     public Task(String title, String description, String status, User user) {
+        this(title, description, status, "Medium", "General", null, user);
+    }
+
+    public Task(String title, String description, String status, String priority, String category, LocalDate dueDate, User user) {
         this.title = title;
         this.description = description;
         this.status = (status != null && !status.isBlank()) ? status : "Pending";
+        this.priority = (priority != null && !priority.isBlank()) ? priority : "Medium";
+        this.category = (category != null && !category.isBlank()) ? category : "General";
+        this.dueDate = dueDate;
         this.user = user;
     }
 
@@ -55,6 +72,12 @@ public class Task {
         this.updatedAt = LocalDateTime.now();
         if (this.status == null || this.status.isBlank()) {
             this.status = "Pending";
+        }
+        if (this.priority == null || this.priority.isBlank()) {
+            this.priority = "Medium";
+        }
+        if (this.category == null || this.category.isBlank()) {
+            this.category = "General";
         }
     }
 
@@ -95,6 +118,30 @@ public class Task {
         this.status = status;
     }
 
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
     public User getUser() {
         return user;
     }
@@ -119,4 +166,3 @@ public class Task {
         this.updatedAt = updatedAt;
     }
 }
-

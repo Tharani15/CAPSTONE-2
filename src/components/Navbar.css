@@ -8,7 +8,7 @@
 }
 
 .navbar-container {
-  max-width: 900px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 0 20px;
   height: 58px;
@@ -20,15 +20,35 @@
 .navbar-left {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   height: 100%;
 }
 
 .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.2px;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background-color: var(--primary-light);
+  color: var(--primary-accent);
+  border: 1px solid rgba(30, 168, 130, 0.3);
+}
+
+.brand-icon svg {
+  width: 15px;
+  height: 15px;
 }
 
 .navbar-links {
@@ -70,13 +90,50 @@
 .navbar-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+}
+
+.session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.session-pill.jwt-live {
+  color: #10b981;
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.session-pill.jwt-offline {
+  color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+.session-pill.jwt-expired {
+  color: #f87171;
+  background-color: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.session-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
 }
 
 .user-profile {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: var(--text-primary);
   font-size: 14px;
 }
@@ -103,22 +160,17 @@
 
 .sign-out-btn:hover {
   background-color: var(--surface-hover);
-  border-color: #404040;
+  border-color: #444;
 }
 
-@media (max-width: 600px) {
-  .navbar-container {
-    padding: 0 14px;
-    height: auto;
-    min-height: 56px;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
+@media (max-width: 650px) {
   .navbar-left {
-    gap: 18px;
+    gap: 14px;
+  }
+  .session-pill {
+    display: none;
+  }
+  .user-name {
+    display: none;
   }
 }
-

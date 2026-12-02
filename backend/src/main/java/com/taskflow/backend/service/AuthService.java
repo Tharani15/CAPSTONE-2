@@ -9,13 +9,12 @@ import com.taskflow.backend.repository.UserRepository;
 import com.taskflow.backend.security.JwtUtils;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service for handling User Signup and Login business logic with JWT.
+ * Service for handling User Signup, Login, and Profile retrieval with JWT.
  */
 @Service
 public class AuthService {
@@ -40,24 +39,21 @@ public class AuthService {
      */
     @Transactional
     public AuthResponse signup(SignupRequest request) {
-        if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
 
-        // Entity Mapping & Persistence
         User user = new User();
         user.setName(request.getName().trim());
-        user.setEmail(request.getEmail().trim().toLowerCase());
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole("ROLE_USER");
 
         User savedUser = userRepository.save(user);
-
-        // Generate JWT Token
         String token = jwtUtils.generateToken(savedUser.getEmail());
 
-        UserDto userDto = new UserDto(savedUser.getId(), savedUser.getName(), savedUser.getEmail());
-        return new AuthResponse(true, "User registered successfully", token, userDto);
+        return new AuthResponse(true, "User registered successfully", token, mapToUserDto(savedUser));
     }
 
     /**
@@ -66,19 +62,34 @@ public class AuthService {
     public AuthResponse login(AuthRequest request) {
         String email = request.getEmail().trim().toLowerCase();
 
-        // Authenticate with Spring Security
-        Authentication authentication = authenticationManager.authenticate(
+        authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, request.getPassword())
         );
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        // Generate JWT Token
         String token = jwtUtils.generateToken(user.getEmail());
+        return new AuthResponse(true, "Login successful", token, mapToUserDto(user));
+    }
 
-        UserDto userDto = new UserDto(user.getId(), user.getName(), user.getEmail());
-        return new AuthResponse(true, "Login successful", token, userDto);
+    /**
+     * Retrieve the authenticated user's profile from the database.
+     */
+    @Transactional(readOnly = true)
+    public UserDto getCurrentUser(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
+        return mapToUserDto(user);
+    }
+
+    private UserDto mapToUserDto(User user) {
+        return new UserDto(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getCreatedAt()
+        );
     }
 }
-

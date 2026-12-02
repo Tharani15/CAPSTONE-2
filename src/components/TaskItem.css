@@ -4,53 +4,106 @@
   transition: background-color 0.15s ease;
 }
 
+.task-row:last-child {
+  border-bottom: none;
+}
+
 .task-row:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: rgba(255, 255, 255, 0.025);
 }
 
 .task-cell {
-  padding: 14px 16px;
+  padding: 13px 16px;
   vertical-align: middle;
   font-size: 14px;
 }
 
 .title-cell {
   color: var(--text-primary);
-  font-weight: 400;
-  width: 32%;
+  font-weight: 500;
+  min-width: 190px;
+}
+
+.task-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.task-title-done {
+  color: var(--text-secondary);
+  text-decoration: line-through;
 }
 
 .desc-cell {
   color: var(--text-secondary);
-  width: 34%;
+  font-size: 13px;
+  max-width: 260px;
 }
 
-.status-cell {
-  width: 18%;
+.priority-cell {
+  white-space: nowrap;
 }
 
-.status-completed {
-  color: var(--status-completed);
+.due-cell {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.due-date-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.due-date-text.overdue {
+  color: var(--priority-high);
   font-weight: 500;
 }
 
-.status-pending {
-  color: var(--status-pending);
+.overdue-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.status-cell {
+  white-space: nowrap;
+}
+
+.status-toggle-btn {
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.status-toggle-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
 }
 
 .actions-cell {
-  width: 16%;
   white-space: nowrap;
 }
 
 .action-link {
   background: none;
   border: none;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   padding: 0;
   margin-right: 14px;
   cursor: pointer;
   transition: opacity 0.15s ease;
+}
+
+.action-link:last-child {
+  margin-right: 0;
 }
 
 .action-link:hover {
@@ -64,4 +117,3 @@
 .delete-link {
   color: var(--danger-color);
 }
-

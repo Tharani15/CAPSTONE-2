@@ -1,34 +1,67 @@
-
 const BASE_URL = 'http://localhost:8080/api';
 
+const formatDateOffset = (days) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString().split('T')[0];
+};
 
 const INITIAL_MOCK_TASKS = [
   {
     id: 1,
     title: 'Finish login page UI',
-    description: 'Form and validation',
-    status: 'Pending'
+    description: 'Form validation and JWT session persistence',
+    status: 'Completed',
+    priority: 'High',
+    category: 'Work',
+    dueDate: formatDateOffset(-1)
   },
   {
     id: 2,
     title: 'Connect tasks page to API',
-    description: 'Replace mock data',
-    status: 'Pending'
+    description: 'Integrate Spring Boot REST endpoints with Bearer auth',
+    status: 'In Progress',
+    priority: 'High',
+    category: 'Work',
+    dueDate: formatDateOffset(1)
   },
   {
     id: 3,
     title: 'Set up React project',
-    description: 'Vite and router',
-    status: 'Completed'
+    description: 'Configure Vite, React Router, and modular CSS',
+    status: 'Completed',
+    priority: 'Medium',
+    category: 'Study',
+    dueDate: formatDateOffset(-2)
   },
   {
     id: 4,
     title: 'Prepare team presentation',
-    description: 'Slides and demo',
-    status: 'Pending'
+    description: 'Architecture slides, H2 console walkthrough, and live demo',
+    status: 'Pending',
+    priority: 'High',
+    category: 'Study',
+    dueDate: formatDateOffset(3)
+  },
+  {
+    id: 5,
+    title: 'Review JPA entity mappings',
+    description: 'Verify @ManyToOne relationship and Hibernate DDL logs',
+    status: 'In Progress',
+    priority: 'Medium',
+    category: 'Study',
+    dueDate: formatDateOffset(2)
+  },
+  {
+    id: 6,
+    title: 'Update project documentation',
+    description: 'Verify README setup steps and API payload examples',
+    status: 'Pending',
+    priority: 'Low',
+    category: 'General',
+    dueDate: formatDateOffset(5)
   }
 ];
-
 
 const initStorage = () => {
   if (!localStorage.getItem('mock_tasks')) {
@@ -38,14 +71,14 @@ const initStorage = () => {
     const defaultUser = {
       name: 'Priya',
       email: 'priya@virtusa.com',
-      password: 'password123'
+      password: 'password123',
+      role: 'ROLE_USER'
     };
     localStorage.setItem('mock_users', JSON.stringify([defaultUser]));
   }
 };
 
 initStorage();
-
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('token');
@@ -56,6 +89,23 @@ const getAuthHeaders = () => {
   return headers;
 };
 
+const isNetworkFailure = (error) =>
+  Boolean(
+    error &&
+      (error.name === 'TypeError' ||
+        (error.message &&
+          (error.message.includes('fetch') ||
+            error.message.includes('NetworkError') ||
+            error.message.includes('Failed to fetch'))))
+  );
+
+const handleApiError = async (response, defaultMessage) => {
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    throw new Error('Session expired or invalid JWT. Please sign out and log in again.');
+  }
+  throw new Error(data.message || defaultMessage);
+};
 
 export const signup = async (userData) => {
   try {
@@ -76,8 +126,7 @@ export const signup = async (userData) => {
       token: data.token
     };
   } catch (error) {
-
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+    if (isNetworkFailure(error)) {
       console.warn('Spring Boot backend is offline on http://localhost:8080. Using local mock fallback.');
       return signupMock(userData);
     }
@@ -104,8 +153,7 @@ export const login = async (credentials) => {
       token: data.token
     };
   } catch (error) {
-
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+    if (isNetworkFailure(error)) {
       console.warn('Spring Boot backend is offline on http://localhost:8080. Using local mock fallback.');
       return loginMock(credentials);
     }
@@ -113,35 +161,82 @@ export const login = async (credentials) => {
   }
 };
 
-
-export const getTasks = async () => {
+export const getProfile = async () => {
   try {
-    const response = await fetch(`${BASE_URL}/tasks`, {
+    const response = await fetch(`${BASE_URL}/auth/me`, {
       headers: getAuthHeaders()
     });
-
     if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      throw new Error(data.message || 'Failed to fetch tasks');
+      await handleApiError(response, 'Failed to verify session');
     }
-
-    return await response.json();
+    return { ...(await response.json()), verifiedByServer: true, offline: false };
   } catch (error) {
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
-      console.warn('Spring Boot backend is offline. Using local mock fallback.');
-      return getTasksMock();
+    if (isNetworkFailure(error)) {
+      const savedUser = localStorage.getItem('user');
+      const user = savedUser ? JSON.parse(savedUser) : { name: 'User', email: '' };
+      return { ...user, role: 'ROLE_USER', verifiedByServer: false, offline: true };
     }
     throw error;
   }
 };
 
+export const getTasks = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (filters.status && filters.status !== 'All') params.append('status', filters.status);
+    if (filters.priority && filters.priority !== 'All') params.append('priority', filters.priority);
+    if (filters.search && filters.search.trim()) params.append('search', filters.search.trim());
+
+    const queryString = params.toString();
+    const url = queryString ? `${BASE_URL}/tasks?${queryString}` : `${BASE_URL}/tasks`;
+
+    const response = await fetch(url, {
+      headers: getAuthHeaders()
+    });
+
+    if (!response.ok) {
+      await handleApiError(response, 'Failed to fetch tasks');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      console.warn('Spring Boot backend is offline. Using local mock fallback.');
+      return getTasksMock(filters);
+    }
+    throw error;
+  }
+};
+
+export const getTaskStats = async () => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks/stats`, {
+      headers: getAuthHeaders()
+    });
+
+    if (!response.ok) {
+      await handleApiError(response, 'Failed to load task statistics');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      return getTaskStatsMock();
+    }
+    throw error;
+  }
+};
 
 export const createTask = async (taskData) => {
   try {
+    const payload = {
+      ...taskData,
+      dueDate: taskData.dueDate ? taskData.dueDate : null
+    };
     const response = await fetch(`${BASE_URL}/tasks`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify(taskData)
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
@@ -151,7 +246,7 @@ export const createTask = async (taskData) => {
 
     return await response.json();
   } catch (error) {
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+    if (isNetworkFailure(error)) {
       console.warn('Spring Boot backend is offline. Using local mock fallback.');
       return createTaskMock(taskData);
     }
@@ -159,13 +254,16 @@ export const createTask = async (taskData) => {
   }
 };
 
-
 export const updateTask = async (id, updatedFields) => {
   try {
+    const payload = {
+      ...updatedFields,
+      dueDate: updatedFields.dueDate ? updatedFields.dueDate : null
+    };
     const response = await fetch(`${BASE_URL}/tasks/${id}`, {
       method: 'PUT',
       headers: getAuthHeaders(),
-      body: JSON.stringify(updatedFields)
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
@@ -175,7 +273,7 @@ export const updateTask = async (id, updatedFields) => {
 
     return await response.json();
   } catch (error) {
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+    if (isNetworkFailure(error)) {
       console.warn('Spring Boot backend is offline. Using local mock fallback.');
       return updateTaskMock(id, updatedFields);
     }
@@ -183,6 +281,27 @@ export const updateTask = async (id, updatedFields) => {
   }
 };
 
+export const updateTaskStatus = async (id, status) => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks/${id}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ status })
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Failed to update task status');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      return updateTaskMock(id, { status });
+    }
+    throw error;
+  }
+};
 
 export const deleteTask = async (id) => {
   try {
@@ -198,15 +317,13 @@ export const deleteTask = async (id) => {
 
     return { success: true };
   } catch (error) {
-    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+    if (isNetworkFailure(error)) {
       console.warn('Spring Boot backend is offline. Using local mock fallback.');
       return deleteTaskMock(id);
     }
     throw error;
   }
 };
-
-
 
 const signupMock = async (userData) => {
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -220,7 +337,8 @@ const signupMock = async (userData) => {
   const newUser = {
     name: userData.name.trim(),
     email: userData.email.trim(),
-    password: userData.password
+    password: userData.password,
+    role: 'ROLE_USER'
   };
 
   users.push(newUser);
@@ -230,7 +348,8 @@ const signupMock = async (userData) => {
     success: true,
     user: {
       name: newUser.name,
-      email: newUser.email
+      email: newUser.email,
+      role: newUser.role
     },
     token: 'mock-jwt-token-' + Date.now()
   };
@@ -253,26 +372,76 @@ const loginMock = async (credentials) => {
     success: true,
     user: {
       name: matchedUser.name,
-      email: matchedUser.email
+      email: matchedUser.email,
+      role: matchedUser.role || 'ROLE_USER'
     },
     token: 'mock-jwt-token-' + Date.now()
   };
 };
 
-const getTasksMock = async () => {
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  return JSON.parse(localStorage.getItem('mock_tasks') || '[]');
+const getTasksMock = async (filters = {}) => {
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  let tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
+
+  if (filters.status && filters.status !== 'All') {
+    tasks = tasks.filter((t) => (t.status || '').toLowerCase() === filters.status.toLowerCase());
+  }
+  if (filters.priority && filters.priority !== 'All') {
+    tasks = tasks.filter((t) => (t.priority || 'Medium').toLowerCase() === filters.priority.toLowerCase());
+  }
+  if (filters.search && filters.search.trim()) {
+    const q = filters.search.trim().toLowerCase();
+    tasks = tasks.filter(
+      (t) =>
+        (t.title || '').toLowerCase().includes(q) ||
+        (t.description || '').toLowerCase().includes(q) ||
+        (t.category || '').toLowerCase().includes(q)
+    );
+  }
+  return tasks;
+};
+
+const getTaskStatsMock = async () => {
+  const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
+  const today = new Date().toISOString().split('T')[0];
+
+  const total = tasks.length;
+  const pending = tasks.filter((t) => (t.status || '').toLowerCase() === 'pending').length;
+  const inProgress = tasks.filter((t) => (t.status || '').toLowerCase() === 'in progress').length;
+  const completed = tasks.filter((t) => (t.status || '').toLowerCase() === 'completed').length;
+  const highPriority = tasks.filter((t) => (t.priority || 'Medium').toLowerCase() === 'high').length;
+  const mediumPriority = tasks.filter((t) => (t.priority || 'Medium').toLowerCase() === 'medium').length;
+  const lowPriority = tasks.filter((t) => (t.priority || 'Medium').toLowerCase() === 'low').length;
+  const overdue = tasks.filter(
+    (t) => t.dueDate && t.dueDate < today && (t.status || '').toLowerCase() !== 'completed'
+  ).length;
+  const completionRate = total > 0 ? Math.round((completed * 100) / total) : 0;
+
+  return {
+    total,
+    pending,
+    inProgress,
+    completed,
+    highPriority,
+    mediumPriority,
+    lowPriority,
+    overdue,
+    completionRate
+  };
 };
 
 const createTaskMock = async (taskData) => {
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
 
   const newTask = {
     id: Date.now(),
     title: taskData.title.trim(),
     description: taskData.description ? taskData.description.trim() : '',
-    status: taskData.status || 'Pending'
+    status: taskData.status || 'Pending',
+    priority: taskData.priority || 'Medium',
+    category: taskData.category || 'General',
+    dueDate: taskData.dueDate || null
   };
 
   tasks.unshift(newTask);
@@ -281,7 +450,7 @@ const createTaskMock = async (taskData) => {
 };
 
 const updateTaskMock = async (id, updatedFields) => {
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
   const taskIndex = tasks.findIndex((t) => t.id === Number(id));
 
@@ -304,7 +473,7 @@ const updateTaskMock = async (id, updatedFields) => {
 };
 
 const deleteTaskMock = async (id) => {
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
   const filtered = tasks.filter((t) => t.id !== Number(id));
   localStorage.setItem('mock_tasks', JSON.stringify(filtered));

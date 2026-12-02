@@ -2,17 +2,23 @@
 :root {
   --bg-color: #161616;
   --surface-color: #1e1e1e;
+  --surface-elevated: #232323;
   --surface-hover: #252525;
   --border-color: #2e2e2e;
   --input-bg: #181818;
   --primary-color: #0F6E56;
   --primary-hover: #138367;
-  --primary-light: rgba(15, 110, 86, 0.15);
+  --primary-accent: #1ea882;
+  --primary-light: rgba(15, 110, 86, 0.16);
   --text-primary: #ffffff;
   --text-secondary: #9ca3af;
   --text-muted: #6b7280;
   --status-completed: #10b981;
+  --status-progress: #38bdf8;
   --status-pending: #d1d5db;
+  --priority-high: #f87171;
+  --priority-medium: #fbbf24;
+  --priority-low: #34d399;
   --danger-color: #e06c75;
   --danger-hover: #ef4444;
   --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -55,7 +61,7 @@ select {
 
 /* Shared page container */
 .page-container {
-  max-width: 900px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 28px 20px;
 }
@@ -77,4 +83,76 @@ select {
   color: var(--text-secondary);
   padding: 30px 0;
   font-size: 14px;
+}
+
+/* Shared Status & Priority Pills */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-badge.completed {
+  color: var(--status-completed);
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.status-badge.in-progress {
+  color: var(--status-progress);
+  background-color: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.status-badge.pending {
+  color: var(--status-pending);
+  background-color: rgba(209, 213, 219, 0.08);
+  border-color: rgba(209, 213, 219, 0.18);
+}
+
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.priority-badge.high {
+  color: var(--priority-high);
+  background-color: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+.priority-badge.medium {
+  color: var(--priority-medium);
+  background-color: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.priority-badge.low {
+  color: var(--priority-low);
+  background-color: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.category-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
 }

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../services/api';
 import './Login.css';
 
-
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -11,8 +10,6 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-
-
   const emailInputRef = useRef(null);
 
   useEffect(() => {
@@ -33,6 +30,12 @@ export default function Login() {
       return 'Please enter your password.';
     }
     return null;
+  };
+
+  const handleFillDemo = () => {
+    setEmail('priya@virtusa.com');
+    setPassword('password123');
+    setError('');
   };
 
   const handleSubmit = async (e) => {
@@ -64,6 +67,11 @@ export default function Login() {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
+        <div className="auth-brand-row">
+          <span className="auth-brand-badge">TaskFlow</span>
+          <span className="auth-jwt-tag">JWT Secured</span>
+        </div>
+
         <div className="auth-header">
           <h1 className="auth-title">Login</h1>
           <p className="auth-subtitle">Sign in to manage your tasks.</p>
@@ -108,6 +116,20 @@ export default function Login() {
           </button>
         </form>
 
+        <div className="demo-hint-box">
+          <div className="demo-hint-text">
+            <strong>Demo user:</strong> priya@virtusa.com / password123
+          </div>
+          <button
+            type="button"
+            className="demo-fill-btn"
+            onClick={handleFillDemo}
+            disabled={loading}
+          >
+            Fill
+          </button>
+        </div>
+
         <div className="auth-footer">
           New user?{' '}
           <Link to="/signup" className="auth-link">
@@ -118,4 +140,3 @@ export default function Login() {
     </div>
   );
 }
-

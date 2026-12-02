@@ -75,6 +75,11 @@ export default function Signup() {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
+        <div className="auth-brand-row">
+          <span className="auth-brand-badge">TaskFlow</span>
+          <span className="auth-jwt-tag">JWT Secured</span>
+        </div>
+
         <div className="auth-header">
           <h1 className="auth-title">Create account</h1>
           <p className="auth-subtitle">Fill in your details to get started.</p>

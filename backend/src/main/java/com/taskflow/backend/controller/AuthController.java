@@ -4,6 +4,7 @@ import com.taskflow.backend.dto.ApiResponse;
 import com.taskflow.backend.dto.AuthRequest;
 import com.taskflow.backend.dto.AuthResponse;
 import com.taskflow.backend.dto.SignupRequest;
+import com.taskflow.backend.dto.UserDto;
 import com.taskflow.backend.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
+/**
+ * REST Controller for User Authentication (Signup, Login, and JWT Profile verification).
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -21,6 +27,10 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /**
+     * User Registration Endpoint
+     * POST /api/auth/signup
+     */
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest request) {
         try {
@@ -34,6 +44,10 @@ public class AuthController {
         }
     }
 
+    /**
+     * User Login Endpoint
+     * POST /api/auth/login
+     */
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody AuthRequest request) {
         try {
@@ -45,6 +59,25 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ApiResponse(false, e.getMessage() != null ? e.getMessage() : "Authentication failed."));
+        }
+    }
+
+    /**
+     * Current Authenticated User Profile Endpoint (Protected by JWT)
+     * GET /api/auth/me
+     */
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse(false, "Unauthorized: valid JWT token required."));
+        }
+        try {
+            UserDto userDto = authService.getCurrentUser(principal.getName());
+            return ResponseEntity.ok(userDto);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(false, e.getMessage()));
         }
     }
 }

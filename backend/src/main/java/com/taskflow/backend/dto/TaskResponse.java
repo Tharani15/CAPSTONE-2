@@ -1,5 +1,6 @@
 package com.taskflow.backend.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class TaskResponse {
@@ -7,17 +8,24 @@ public class TaskResponse {
     private String title;
     private String description;
     private String status;
+    private String priority;
+    private String category;
+    private LocalDate dueDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     public TaskResponse() {
     }
 
-    public TaskResponse(Long id, String title, String description, String status, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public TaskResponse(Long id, String title, String description, String status, String priority,
+                        String category, LocalDate dueDate, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
+        this.priority = priority;
+        this.category = category;
+        this.dueDate = dueDate;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -54,6 +62,30 @@ public class TaskResponse {
         this.status = status;
     }
 
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -70,4 +102,3 @@ public class TaskResponse {
         this.updatedAt = updatedAt;
     }
 }
-

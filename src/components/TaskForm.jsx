@@ -1,30 +1,35 @@
 import { useState, useEffect, useRef } from 'react';
 import './TaskForm.css';
 
-
 export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState('Pending');
+  const [priority, setPriority] = useState('Medium');
+  const [category, setCategory] = useState('General');
+  const [dueDate, setDueDate] = useState('');
   const [error, setError] = useState('');
 
-
   const titleInputRef = useRef(null);
-
 
   useEffect(() => {
     if (initialData) {
       setTitle(initialData.title || '');
       setDescription(initialData.description || '');
       setStatus(initialData.status || 'Pending');
+      setPriority(initialData.priority || 'Medium');
+      setCategory(initialData.category || 'General');
+      setDueDate(initialData.dueDate || '');
     } else {
       setTitle('');
       setDescription('');
       setStatus('Pending');
+      setPriority('Medium');
+      setCategory('Work');
+      setDueDate('');
     }
     setError('');
   }, [initialData, isOpen]);
-
 
   useEffect(() => {
     if (isOpen && titleInputRef.current) {
@@ -37,7 +42,6 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-
     if (!title.trim()) {
       setError('Task title is required.');
       return;
@@ -46,7 +50,10 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
     onSubmit({
       title: title.trim(),
       description: description.trim(),
-      status
+      status,
+      priority,
+      category,
+      dueDate: dueDate || null
     });
   };
 
@@ -58,7 +65,7 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
       >
         <div className="modal-header">
           <h2 className="modal-title">
-            {initialData ? 'Edit Task' : 'Add Task'}
+            {initialData ? 'Edit Task' : 'Create New Task'}
           </h2>
           <button
             type="button"
@@ -98,17 +105,62 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="task-status">Status</label>
-            <select
-              id="task-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="form-select"
-            >
-              <option value="Pending">Pending</option>
-              <option value="Completed">Completed</option>
-            </select>
+          <div className="form-row-grid">
+            <div className="form-group">
+              <label htmlFor="task-status">Status</label>
+              <select
+                id="task-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="form-select"
+              >
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="task-priority">Priority</label>
+              <select
+                id="task-priority"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                className="form-select"
+              >
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="form-row-grid">
+            <div className="form-group">
+              <label htmlFor="task-category">Category</label>
+              <select
+                id="task-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="form-select"
+              >
+                <option value="Work">Work</option>
+                <option value="Study">Study</option>
+                <option value="Personal">Personal</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="task-due-date">Due Date</label>
+              <input
+                id="task-due-date"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="form-input date-input"
+              />
+            </div>
           </div>
 
           <div className="modal-actions">
@@ -128,4 +180,3 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
     </div>
   );
 }
-
