@@ -3,11 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { signup } from '../services/api';
 import './Signup.css';
 
-/**
- * Signup Page Component
- * Implements validation for Name, Email format, Password length (>= 6),
- * and Password confirmation matching.
- */
+
 export default function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,7 +14,7 @@ export default function Signup() {
 
   const navigate = useNavigate();
 
-  // useRef to focus the Name input field on mount
+
   const nameInputRef = useRef(null);
 
   useEffect(() => {
@@ -63,7 +59,7 @@ export default function Signup() {
     setLoading(true);
     try {
       const response = await signup({ name, email, password });
-      // On successful signup, store user session and proceed to dashboard
+
       localStorage.setItem('user', JSON.stringify(response.user));
       if (response.token) {
         localStorage.setItem('token', response.token);

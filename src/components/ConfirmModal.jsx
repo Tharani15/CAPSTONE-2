@@ -1,9 +1,6 @@
 import './ConfirmModal.css';
 
-/**
- * ConfirmModal Component
- * Reusable modal for confirming destructive actions like Task Deletion.
- */
+
 export default function ConfirmModal({ isOpen, title, message, onConfirm, onCancel }) {
   if (!isOpen) return null;
 

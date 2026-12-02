@@ -4,21 +4,16 @@ import Navbar from '../components/Navbar';
 import { getTasks } from '../services/api';
 import './Dashboard.css';
 
-/**
- * Dashboard Page Component
- * Shows greeting with user name from localStorage, summary cards
- * (Total / Pending / Completed counts), and a read-only list of recent tasks.
- */
 export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Retrieve user from localStorage
+
   const savedUser = localStorage.getItem('user');
   const user = savedUser ? JSON.parse(savedUser) : { name: 'User' };
 
-  // Fetch tasks on component mount
+
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
@@ -35,7 +30,7 @@ export default function Dashboard() {
     fetchDashboardData();
   }, []);
 
-  // Compute metrics
+
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter(
     (t) => t.status.toLowerCase() === 'pending'
@@ -44,7 +39,7 @@ export default function Dashboard() {
     (t) => t.status.toLowerCase() === 'completed'
   ).length;
 
-  // Show up to 4 recent tasks
+
   const recentTasks = tasks.slice(0, 4);
 
   return (

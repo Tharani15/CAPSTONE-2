@@ -1,10 +1,6 @@
 import './TaskItem.css';
 
-/**
- * TaskItem Component
- * Renders a single row in the tasks table.
- * Demonstrates reusable component with props & component communication (onEdit, onDelete).
- */
+
 export default function TaskItem({ task, onEdit, onDelete }) {
   const isCompleted = task.status.toLowerCase() === 'completed';
 

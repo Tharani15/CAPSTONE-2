@@ -3,11 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../services/api';
 import './Login.css';
 
-/**
- * Login Page Component
- * Implements form validation, error handling, loading states,
- * and stores user credentials in localStorage.
- */
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +12,7 @@ export default function Login() {
 
   const navigate = useNavigate();
 
-  // useRef to focus the email field on page load
+
   const emailInputRef = useRef(null);
 
   useEffect(() => {
@@ -52,7 +48,7 @@ export default function Login() {
     setLoading(true);
     try {
       const response = await login({ email, password });
-      // Store user details in localStorage for session persistence
+
       localStorage.setItem('user', JSON.stringify(response.user));
       if (response.token) {
         localStorage.setItem('token', response.token);

@@ -1,18 +1,7 @@
-/**
- * API Service Layer for Task Manager
- *
- * NOTE FOR BACKEND TEAMMATES (Spring Boot):
- * =========================================================================
- * BASE_URL is set to 'http://localhost:8080/api'.
- * Currently, all functions simulate network delays and store data in localStorage.
- * To integrate with your Spring Boot REST APIs, uncomment the fetch/axios calls
- * inside each function and remove the localStorage fallback code.
- * =========================================================================
- */
 
 const BASE_URL = 'http://localhost:8080/api';
 
-// Initial mock tasks matching the project mockup
+
 const INITIAL_MOCK_TASKS = [
   {
     id: 1,
@@ -40,7 +29,7 @@ const INITIAL_MOCK_TASKS = [
   }
 ];
 
-// Helper: initialize localStorage mock storage if empty
+
 const initStorage = () => {
   if (!localStorage.getItem('mock_tasks')) {
     localStorage.setItem('mock_tasks', JSON.stringify(INITIAL_MOCK_TASKS));
@@ -57,25 +46,170 @@ const initStorage = () => {
 
 initStorage();
 
-/**
- * 1. User Signup
- * Expected payload: { name, email, password }
- */
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+};
+
+
 export const signup = async (userData) => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const response = await fetch(`${BASE_URL}/auth/signup`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify(userData)
-  // });
-  // if (!response.ok) throw new Error('Signup failed');
-  // return await response.json();
-  // =======================================================================
+  try {
+    const response = await fetch(`${BASE_URL}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData)
+    });
 
-  // Mock implementation using localStorage
-  await new Promise((resolve) => setTimeout(resolve, 300)); // simulate network delay
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || 'Signup failed');
+    }
 
+    return {
+      success: true,
+      user: data.user,
+      token: data.token
+    };
+  } catch (error) {
+
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline on http://localhost:8080. Using local mock fallback.');
+      return signupMock(userData);
+    }
+    throw error;
+  }
+};
+
+export const login = async (credentials) => {
+  try {
+    const response = await fetch(`${BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials)
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || 'Invalid email or password.');
+    }
+
+    return {
+      success: true,
+      user: data.user,
+      token: data.token
+    };
+  } catch (error) {
+
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline on http://localhost:8080. Using local mock fallback.');
+      return loginMock(credentials);
+    }
+    throw error;
+  }
+};
+
+
+export const getTasks = async () => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks`, {
+      headers: getAuthHeaders()
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Failed to fetch tasks');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline. Using local mock fallback.');
+      return getTasksMock();
+    }
+    throw error;
+  }
+};
+
+
+export const createTask = async (taskData) => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(taskData)
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Failed to create task');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline. Using local mock fallback.');
+      return createTaskMock(taskData);
+    }
+    throw error;
+  }
+};
+
+
+export const updateTask = async (id, updatedFields) => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks/${id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(updatedFields)
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Failed to update task');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline. Using local mock fallback.');
+      return updateTaskMock(id, updatedFields);
+    }
+    throw error;
+  }
+};
+
+
+export const deleteTask = async (id) => {
+  try {
+    const response = await fetch(`${BASE_URL}/tasks/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || 'Failed to delete task');
+    }
+
+    return { success: true };
+  } catch (error) {
+    if (error.message && (error.message.includes('fetch') || error.message.includes('NetworkError') || error.message.includes('Failed to fetch'))) {
+      console.warn('Spring Boot backend is offline. Using local mock fallback.');
+      return deleteTaskMock(id);
+    }
+    throw error;
+  }
+};
+
+
+
+const signupMock = async (userData) => {
+  await new Promise((resolve) => setTimeout(resolve, 300));
   const users = JSON.parse(localStorage.getItem('mock_users') || '[]');
   const existingUser = users.find((u) => u.email.toLowerCase() === userData.email.toLowerCase());
 
@@ -102,25 +236,8 @@ export const signup = async (userData) => {
   };
 };
 
-/**
- * 2. User Login
- * Expected payload: { email, password }
- */
-export const login = async (credentials) => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const response = await fetch(`${BASE_URL}/auth/login`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify(credentials)
-  // });
-  // if (!response.ok) throw new Error('Invalid email or password');
-  // return await response.json();
-  // =======================================================================
-
-  // Mock implementation using localStorage
+const loginMock = async (credentials) => {
   await new Promise((resolve) => setTimeout(resolve, 300));
-
   const users = JSON.parse(localStorage.getItem('mock_users') || '[]');
   const matchedUser = users.find(
     (u) =>
@@ -142,49 +259,12 @@ export const login = async (credentials) => {
   };
 };
 
-/**
- * 3. Get all tasks
- */
-export const getTasks = async () => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const token = localStorage.getItem('token');
-  // const response = await fetch(`${BASE_URL}/tasks`, {
-  //   headers: {
-  //     'Authorization': `Bearer ${token}`
-  //   }
-  // });
-  // if (!response.ok) throw new Error('Failed to fetch tasks');
-  // return await response.json();
-  // =======================================================================
-
-  // Mock implementation using localStorage
+const getTasksMock = async () => {
   await new Promise((resolve) => setTimeout(resolve, 200));
-  const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
-  return tasks;
+  return JSON.parse(localStorage.getItem('mock_tasks') || '[]');
 };
 
-/**
- * 4. Create a new task
- * Expected payload: { title, description, status }
- */
-export const createTask = async (taskData) => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const token = localStorage.getItem('token');
-  // const response = await fetch(`${BASE_URL}/tasks`, {
-  //   method: 'POST',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //     'Authorization': `Bearer ${token}`
-  //   },
-  //   body: JSON.stringify(taskData)
-  // });
-  // if (!response.ok) throw new Error('Failed to create task');
-  // return await response.json();
-  // =======================================================================
-
-  // Mock implementation using localStorage
+const createTaskMock = async (taskData) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
 
@@ -200,27 +280,7 @@ export const createTask = async (taskData) => {
   return newTask;
 };
 
-/**
- * 5. Update an existing task
- * Expected payload: id, { title, description, status }
- */
-export const updateTask = async (id, updatedFields) => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const token = localStorage.getItem('token');
-  // const response = await fetch(`${BASE_URL}/tasks/${id}`, {
-  //   method: 'PUT',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //     'Authorization': `Bearer ${token}`
-  //   },
-  //   body: JSON.stringify(updatedFields)
-  // });
-  // if (!response.ok) throw new Error('Failed to update task');
-  // return await response.json();
-  // =======================================================================
-
-  // Mock implementation using localStorage
+const updateTaskMock = async (id, updatedFields) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
   const taskIndex = tasks.findIndex((t) => t.id === Number(id));
@@ -243,28 +303,10 @@ export const updateTask = async (id, updatedFields) => {
   return tasks[taskIndex];
 };
 
-/**
- * 6. Delete a task by ID
- */
-export const deleteTask = async (id) => {
-  // =======================================================================
-  // TODO: Replace with real Spring Boot API call:
-  // const token = localStorage.getItem('token');
-  // const response = await fetch(`${BASE_URL}/tasks/${id}`, {
-  //   method: 'DELETE',
-  //   headers: {
-  //     'Authorization': `Bearer ${token}`
-  //   }
-  // });
-  // if (!response.ok) throw new Error('Failed to delete task');
-  // return { success: true };
-  // =======================================================================
-
-  // Mock implementation using localStorage
+const deleteTaskMock = async (id) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
   const tasks = JSON.parse(localStorage.getItem('mock_tasks') || '[]');
   const filtered = tasks.filter((t) => t.id !== Number(id));
   localStorage.setItem('mock_tasks', JSON.stringify(filtered));
   return { success: true };
 };
-

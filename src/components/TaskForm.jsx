@@ -1,21 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import './TaskForm.css';
 
-/**
- * TaskForm Component
- * Used as a modal dialog for both Creating and Editing tasks.
- * Uses useState, useEffect, and useRef (for auto-focusing the input).
- */
+
 export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState('Pending');
   const [error, setError] = useState('');
 
-  // useRef hook: used to auto-focus the title input field when the modal opens
+
   const titleInputRef = useRef(null);
 
-  // Sync state with initialData whenever it changes (e.g., when opening edit mode)
+
   useEffect(() => {
     if (initialData) {
       setTitle(initialData.title || '');
@@ -29,7 +25,7 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
     setError('');
   }, [initialData, isOpen]);
 
-  // Focus the input when the modal opens
+
   useEffect(() => {
     if (isOpen && titleInputRef.current) {
       titleInputRef.current.focus();
@@ -41,7 +37,7 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Validation
+
     if (!title.trim()) {
       setError('Task title is required.');
       return;
@@ -58,7 +54,7 @@ export default function TaskForm({ isOpen, onClose, onSubmit, initialData }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div
         className="modal-card"
-        onClick={(e) => e.stopPropagation()} // Prevent backdrop click from closing
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
           <h2 className="modal-title">

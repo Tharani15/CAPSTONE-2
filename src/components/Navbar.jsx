@@ -1,20 +1,15 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
-/**
- * Navbar component
- * Shared across Dashboard and Tasks pages.
- * Displays app brand, navigation links with active indicators,
- * logged-in user name with user icon, and a Sign Out button.
- */
+
 export default function Navbar() {
   const navigate = useNavigate();
 
-  // Retrieve logged-in user from localStorage
+
   const savedUser = localStorage.getItem('user');
   const user = savedUser ? JSON.parse(savedUser) : { name: 'User' };
 
-  // Handle user logout
+
   const handleSignOut = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
